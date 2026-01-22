@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hsa Thoo Lei Learning Centre</title>
+
+    <!-- React and ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Icons (Inline SVGs to replace lucide-react dependencies) ---
+        const IconWrapper = ({ size = 24, className = "", children }) => (
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width={size}
+                height={size}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={className}
+            >
+                {children}
+            </svg>
+        );
+
+        const Menu = (props) => <IconWrapper {...props}><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></IconWrapper>;
+        const X = (props) => <IconWrapper {...props}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></IconWrapper>;
+        const MapPin = (props) => <IconWrapper {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></IconWrapper>;
+        const Phone = (props) => <IconWrapper {...props}><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></IconWrapper>;
+        const Mail = (props) => <IconWrapper {...props}><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></IconWrapper>;
+        const BookOpen = (props) => <IconWrapper {...props}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></IconWrapper>;
+        const Heart = (props) => <IconWrapper {...props}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></IconWrapper>;
+        const Users = (props) => <IconWrapper {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></IconWrapper>;
+        const Calendar = (props) => <IconWrapper {...props}><path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /></IconWrapper>;
+        const ArrowRight = (props) => <IconWrapper {...props}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></IconWrapper>;
+        const Globe = (props) => <IconWrapper {...props}><circle cx="12" cy="12" r="10" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /><path d="M2 12h20" /></IconWrapper>;
+        const ChevronRight = (props) => <IconWrapper {...props}><path d="m9 18 6-6-6-6" /></IconWrapper>;
+        const GraduationCap = (props) => <IconWrapper {...props}><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></IconWrapper>;
+
+
+        // --- Translations ---
+
+        const translations = {
+            en: {
+                nav: {
+                    home: "Home",
+                    about: "About Us",
+                    academics: "Academics",
+                    studentLife: "Student Life",
+                    blog: "News",
+                    contact: "Contact",
+                    support: "Support Us"
+                },
+                hero: {
+                    title: "Education for a Future",
+                    titleHighlight: "Without Borders",
+                    subtitle: "Since 1999, Hsa Thoo Lei Learning Centre has provided a sanctuary for education and growth for orphaned children, IDPs, and migrant families in Mae Sot, Thailand.",
+                    storyBtn: "Our Story",
+                    helpBtn: "How to Help"
+                },
+                features: {
+                    eduTitle: "Holistic Education",
+                    eduDesc: "From Mathematics and Science to Karen and Burmese languages, we provide a comprehensive curriculum.",
+                    careTitle: "Care & Safety",
+                    careDesc: "We are a home for orphans and children separated from their parents, offering safety and stability.",
+                    commTitle: "Community",
+                    commTag: "BMWEC Partner",
+                    commDesc: "We work closely with the Burmese Migrant Workers’ Education Committee to ensure standards and support."
+                },
+                about: {
+                    title: "About Hsa Thoo Lei",
+                    historyTitle: "Our History",
+                    historyDesc: "Started in 1999 in Hua Fai Village, Mae Sot District, HTLC was founded by Mrs. Paw Ray. In a time of great uncertainty, she saw the urgent need to educate orphaned children, Internally Displaced Persons (IDPs), and the children of migrant workers who had no access to formal schooling.",
+                    visionTitle: "Our Vision",
+                    visionDesc: "To provide a safe, nurturing environment where every child—regardless of their background or legal status—can access quality education, preserving their culture while preparing for a global future.",
+                    directorName: "Mrs. Paw Ray",
+                    directorTitle: "School Director & Founder"
+                },
+                academics: {
+                    title: "Academics & Programs",
+                    subtitle: "We offer a curriculum designed to bridge cultures and build essential skills for the future.",
+                    languages: "Languages",
+                    coreSubjects: "Core Subjects",
+                    langList: ['Thai', 'English', 'Karen', 'Burmese'],
+                    subjList: ['Mathematics', 'Science', 'Social Studies', 'History', 'Geography', 'Economics', 'Computer Skills']
+                },
+                studentLife: {
+                    title: "Student Life",
+                    subtitle: "Education goes beyond the classroom.",
+                    activities: [
+                        { title: 'Culture', items: 'Traditional Dance, Singing' },
+                        { title: 'Life Skills', items: 'Gardening, Art, Cooking' },
+                        { title: 'Development', items: 'Debate, Leadership' },
+                        { title: 'Health', items: 'Sports Competitions' }
+                    ]
+                },
+                blog: {
+                    title: "Latest News",
+                    subtitle: "Updates from our community",
+                    viewArchive: "View Archive",
+                    posts: [
+                        { id: 1, title: "Celebrating Karen New Year", date: "Jan 15, 2024", excerpt: "Students performed the Don Dance and showcased traditional weaving skills to honor our heritage.", tag: "Culture" },
+                        { id: 2, title: "New Computers for the Lab", date: "Dec 20, 2023", excerpt: "Thanks to generous donors, we have installed 10 new workstations for the computer skills class.", tag: "Facilities" },
+                        { id: 3, title: "Organic Garden Harvest", date: "Nov 10, 2023", excerpt: "The student-led garden produced over 50kg of vegetables this month, supporting our kitchen.", tag: "Life Skills" }
+                    ]
+                },
+                support: {
+                    title: "Support Our Mission",
+                    desc: "HTLC relies on the generosity of individuals and organizations to continue providing education, food, and shelter to over [Number] students.",
+                    volunteerTitle: "Volunteer",
+                    volunteerDesc: "Share your skills in English, IT, or Art. We welcome volunteers for short and long-term stays.",
+                    donateTitle: "Donate Goods",
+                    donateDesc: "We always need stationery, rice, oil, sports equipment, and hygiene products.",
+                    partnerTitle: "Partner",
+                    partnerDesc: "NGOs and schools can partner with us for exchange programs and curriculum development.",
+                    cta: "Contact Us to Help"
+                },
+                contact: {
+                    title: "Get in Touch",
+                    addressTitle: "Address",
+                    addressLines: ["644, Samasapkarm Road,", "Mae Sot, Tak 63110,", "Thailand"],
+                    emailTitle: "Email",
+                    phoneTitle: "Phone",
+                    hoursTitle: "Visiting Hours",
+                    hoursDesc: "Monday - Friday: 08:30 - 15:30",
+                    hoursNote: "Please contact us in advance to schedule a visit.",
+                    formTitle: "Send a Message",
+                    formName: "Name",
+                    formEmail: "Email",
+                    formSubject: "Subject",
+                    formMessage: "Message",
+                    formBtn: "Send Message",
+                    subjects: ["General Inquiry", "Volunteering", "Donation", "Admissions"]
+                },
+                footer: {
+                    desc: "Providing education, protection, and hope to migrant and orphaned children in Tak, Thailand since 1999.",
+                    quickLinks: "Quick Links",
+                    affiliations: "Affiliations",
+                    affiliationsDesc: "Proudly working under the umbrella of the",
+                    bmwec: "Burmese Migrant Workers’ Education Committee (BMWEC)",
+                    rights: "Hsa Thoo Lei Learning Centre. All rights reserved."
+                }
+            },
+            th: {
+                nav: {
+                    home: "หน้าหลัก",
+                    about: "เกี่ยวกับเรา",
+                    academics: "วิชาการ",
+                    studentLife: "ชีวิตนักเรียน",
+                    blog: "ข่าวสาร",
+                    contact: "ติดต่อเรา",
+                    support: "สนับสนุนเรา"
+                },
+                hero: {
+                    title: "การศึกษาเพื่ออนาคต",
+                    titleHighlight: "ที่ไร้พรมแดน",
+                    subtitle: "ตั้งแต่ปี 2542 ศูนย์การเรียนรู้ซาธูเลได้เป็นพื้นที่ปลอดภัยสำหรับการศึกษาและการเติบโตของเด็กกำพร้า ผู้พลัดถิ่น และครอบครัวแรงงานข้ามชาติในแม่สอด จังหวัดตาก",
+                    storyBtn: "เรื่องราวของเรา",
+                    helpBtn: "ช่องทางช่วยเหลือ"
+                },
+                features: {
+                    eduTitle: "การศึกษาแบบองค์รวม",
+                    eduDesc: "เรามีหลักสูตรที่ครอบคลุมตั้งแต่วิชาคณิตศาสตร์และวิทยาศาสตร์ ไปจนถึงภาษากะเหรี่ยงและพม่า",
+                    careTitle: "การดูแลและความปลอดภัย",
+                    careDesc: "เราเป็นบ้านสำหรับเด็กกำพร้าและเด็กที่ต้องแยกจากผู้ปกครอง โดยมอบความปลอดภัยและความมั่นคง",
+                    commTitle: "ชุมชน",
+                    commTag: "พันธมิตร BMWEC",
+                    commDesc: "เราทำงานอย่างใกล้ชิดกับคณะกรรมการการศึกษาแรงงานข้ามชาติพม่า (BMWEC) เพื่อให้มั่นใจในมาตรฐานและการสนับสนุน"
+                },
+                about: {
+                    title: "เกี่ยวกับ ซาธูเล",
+                    historyTitle: "ประวัติของเรา",
+                    historyDesc: "ก่อตั้งขึ้นในปี 2542 ที่หมู่บ้านหัวฝาย อำเภอแม่สอด โดยคุณ Paw Ray ในช่วงเวลาแห่งความไม่แน่นอน ท่านเล็งเห็นความจำเป็นเร่งด่วนในการให้การศึกษาแก่เด็กกำพร้า ผู้พลัดถิ่นภายในประเทศ (IDPs) และบุตรหลานแรงงานข้ามชาติที่ไม่มีโอกาสเข้าถึงระบบการศึกษา",
+                    visionTitle: "วิสัยทัศน์ของเรา",
+                    visionDesc: "เพื่อมอบสภาพแวดล้อมที่ปลอดภัยและเอื้อต่อการเรียนรู้ ที่ซึ่งเด็กทุกคน ไม่ว่าจะมีภูมิหลังหรือสถานะทางกฎหมายเช่นไร สามารถเข้าถึงการศึกษาที่มีคุณภาพ พร้อมทั้งรักษาวัฒนธรรมของตนและเตรียมพร้อมสำหรับอนาคตในระดับสากล",
+                    directorName: "คุณ Paw Ray",
+                    directorTitle: "ผู้อำนวยการและผู้ก่อตั้งโรงเรียน"
+                },
+                academics: {
+                    title: "วิชาการและหลักสูตร",
+                    subtitle: "เรานำเสนอหลักสูตรที่ออกแบบมาเพื่อเชื่อมโยงวัฒนธรรมและสร้างทักษะที่จำเป็นสำหรับอนาคต",
+                    languages: "ภาษา",
+                    coreSubjects: "วิชาหลัก",
+                    langList: ['ไทย', 'อังกฤษ', 'กะเหรี่ยง', 'พม่า'],
+                    subjList: ['คณิตศาสตร์', 'วิทยาศาสตร์', 'สังคมศึกษา', 'ประวัติศาสตร์', 'ภูมิศาสตร์', 'เศรษฐศาสตร์', 'ทักษะคอมพิวเตอร์']
+                },
+                studentLife: {
+                    title: "ชีวิตนักเรียน",
+                    subtitle: "การศึกษาที่มากกว่าแค่ในห้องเรียน",
+                    activities: [
+                        { title: 'วัฒนธรรม', items: 'รำพื้นเมือง, การร้องเพลง' },
+                        { title: 'ทักษะชีวิต', items: 'การทำสวน, ศิลปะ, การทำอาหาร' },
+                        { title: 'การพัฒนาตนเอง', items: 'โต้วาที, ภาวะผู้นำ' },
+                        { title: 'สุขภาพ', items: 'การแข่งขันกีฬา' }
+                    ]
+                },
+                blog: {
+                    title: "ข่าวสารล่าสุด",
+                    subtitle: "อัปเดตจากชุมชนของเรา",
+                    viewArchive: "ดูทั้งหมด",
+                    posts: [
+                        { id: 1, title: "เฉลิมฉลองวันปีใหม่กะเหรี่ยง", date: "15 ม.ค. 2567", excerpt: "นักเรียนได้แสดงการเต้นดอนและสาธิตทักษะการทอผ้าพื้นเมืองเพื่อสืบสานมรดกทางวัฒนธรรมของเรา", tag: "วัฒนธรรม" },
+                        { id: 2, title: "คอมพิวเตอร์ใหม่สำหรับห้องปฏิบัติการ", date: "20 ธ.ค. 2566", excerpt: "ขอบคุณผู้บริจาคใจดี เราได้ติดตั้งเครื่องคอมพิวเตอร์ใหม่ 10 เครื่องสำหรับวิชาทักษะคอมพิวเตอร์", tag: "สิ่งอำนวยความสะดวก" },
+                        { id: 3, title: "เก็บเกี่ยวผลผลิตจากสวนเกษตรอินทรีย์", date: "10 พ.ย. 2566", excerpt: "สวนที่ดูแลโดยนักเรียนให้ผลผลิตผักกว่า 50 กิโลกรัมในเดือนนี้ เพื่อสนับสนุนครัวของเรา", tag: "ทักษะชีวิต" }
+                    ]
+                },
+                support: {
+                    title: "สนับสนุนพันธกิจของเรา",
+                    desc: "HTLC อาศัยความมีน้ำใจจากบุคคลและองค์กรเพื่อดำเนินการให้การศึกษา อาหาร และที่พักพิงแก่นักเรียนกว่า [จำนวน] คน",
+                    volunteerTitle: "อาสาสมัคร",
+                    volunteerDesc: "แบ่งปันทักษะของคุณในด้านภาษาอังกฤษ ไอที หรือศิลปะ เรายินดีต้อนรับอาสาสมัครทั้งระยะสั้นและระยะยาว",
+                    donateTitle: "บริจาคสิ่งของ",
+                    donateDesc: "เราต้องการเครื่องเขียน ข้าวสาร น้ำมันพืช อุปกรณ์กีฬา และผลิตภัณฑ์สุขอนามัยอยู่เสมอ",
+                    partnerTitle: "พันธมิตร",
+                    partnerDesc: "NGO และโรงเรียนต่างๆ สามารถร่วมมือกับเราในโครงการแลกเปลี่ยนและพัฒนาหลักสูตร",
+                    cta: "ติดต่อเราเพื่อช่วยเหลือ"
+                },
+                contact: {
+                    title: "ติดต่อเรา",
+                    addressTitle: "ที่อยู่",
+                    addressLines: ["644, ถนนสมัครสรรพการ,", "อำเภอแม่สอด, ตาก 63110,", "ประเทศไทย"],
+                    emailTitle: "อีเมล",
+                    phoneTitle: "โทรศัพท์",
+                    hoursTitle: "เวลาทำการ",
+                    hoursDesc: "วันจันทร์ - วันศุกร์: 08:30 - 15:30",
+                    hoursNote: "กรุณาติดต่อล่วงหน้าเพื่อเข้าเยี่ยมชม",
+                    formTitle: "ส่งข้อความ",
+                    formName: "ชื่อ",
+                    formEmail: "อีเมล",
+                    formSubject: "หัวข้อ",
+                    formMessage: "ข้อความ",
+                    formBtn: "ส่งข้อความ",
+                    subjects: ["สอบถามทั่วไป", "อาสาสมัคร", "การบริจาค", "การรับสมัครนักเรียน"]
+                },
+                footer: {
+                    desc: "ให้การศึกษา การคุ้มครอง และความหวังแก่เด็กกำพร้าและเด็กย้ายถิ่นฐานในตาก ประเทศไทย ตั้งแต่ปี 2542",
+                    quickLinks: "ลิงก์ด่วน",
+                    affiliations: "เครือข่ายของเรา",
+                    affiliationsDesc: "ดำเนินงานภายใต้การดูแลของ",
+                    bmwec: "คณะกรรมการการศึกษาแรงงานข้ามชาติพม่า (BMWEC)",
+                    rights: "ศูนย์การเรียนรู้ซาธูเล สงวนลิขสิทธิ์"
+                }
+            }
+        };
+
+        // --- Components ---
+
+        const Navigation = ({ activeTab, setActiveTab, isMobileMenuOpen, setIsMobileMenuOpen, lang, setLang }) => {
+            const t = translations[lang].nav;
+
+            const navItems = [
+                { id: 'home', label: t.home },
+                { id: 'about', label: t.about },
+                { id: 'academics', label: t.academics },
+                { id: 'student-life', label: t.studentLife },
+                { id: 'blog', label: t.blog },
+                { id: 'contact', label: t.contact },
+            ];
+
+            const toggleLang = () => {
+                setLang(prev => prev === 'en' ? 'th' : 'en');
+            };
+
+            return (
+                <nav className="bg-white shadow-md sticky top-0 z-50">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex justify-between h-20">
+                            <div className="flex-shrink-0 flex items-center cursor-pointer" onClick={() => setActiveTab('home')}>
+                                <div className="w-10 h-10 bg-blue-900 rounded-full flex items-center justify-center text-white font-bold text-xl mr-3">
+                                    H
+                                </div>
+                                <div>
+                                    <h1 className="text-xl font-bold text-slate-800 leading-none">Hsa Thoo Lei</h1>
+                                    <p className="text-xs text-slate-500 font-medium tracking-wider">LEARNING CENTRE</p>
+                                </div>
+                            </div>
+
+                            {/* Desktop Menu */}
+                            <div className="hidden md:flex items-center space-x-6">
+                                {navItems.map((item) => (
+                                    <button
+                                        key={item.id}
+                                        onClick={() => setActiveTab(item.id)}
+                                        className={`${activeTab === item.id
+                                                ? 'text-blue-900 border-b-2 border-blue-900'
+                                                : 'text-slate-600 hover:text-blue-700'
+                                            } px-1 py-2 text-sm font-medium transition-colors duration-200`}
+                                    >
+                                        {item.label}
+                                    </button>
+                                ))}
+
+                                {/* Language Switcher Desktop */}
+                                <button
+                                    onClick={toggleLang}
+                                    className="flex items-center space-x-1 text-slate-600 hover:text-blue-900 px-2 py-1 border border-slate-200 rounded-md text-sm font-medium"
+                                >
+                                    <Globe size={16} />
+                                    <span>{lang === 'en' ? 'TH' : 'EN'}</span>
+                                </button>
+
+                                <button
+                                    onClick={() => setActiveTab('support')}
+                                    className="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2 rounded-full text-sm font-bold transition-colors shadow-sm"
+                                >
+                                    {t.support}
+                                </button>
+                            </div>
+
+                            {/* Mobile Menu Button */}
+                            <div className="flex items-center md:hidden space-x-4">
+                                {/* Language Switcher Mobile */}
+                                <button
+                                    onClick={toggleLang}
+                                    className="flex items-center space-x-1 text-slate-600 hover:text-blue-900"
+                                >
+                                    <Globe size={20} />
+                                    <span className="text-sm font-bold">{lang.toUpperCase()}</span>
+                                </button>
+
+                                <button
+                                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                                    className="text-slate-600 hover:text-slate-900 p-2"
+                                >
+                                    {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Mobile Menu Dropdown */}
+                    {isMobileMenuOpen && (
+                        <div className="md:hidden bg-white border-t border-slate-100">
+                            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                                {navItems.map((item) => (
+                                    <button
+                                        key={item.id}
+                                        onClick={() => {
+                                            setActiveTab(item.id);
+                                            setIsMobileMenuOpen(false);
+                                        }}
+                                        className={`block w-full text-left px-3 py-4 rounded-md text-base font-medium ${activeTab === item.id
+                                                ? 'bg-blue-50 text-blue-900'
+                                                : 'text-slate-600 hover:bg-slate-50'
+                                            }`}
+                                    >
+                                        {item.label}
+                                    </button>
+                                ))}
+                                <button
+                                    onClick={() => {
+                                        setActiveTab('support');
+                                        setIsMobileMenuOpen(false);
+                                    }}
+                                    className="w-full text-center mt-4 bg-amber-500 text-white px-3 py-3 rounded-md text-base font-medium"
+                                >
+                                    {t.support}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </nav>
+            );
+        };
+
+        const Hero = ({ setActiveTab, t }) => (
+            <div className="relative bg-slate-900">
+                <div className="absolute inset-0 overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-900 to-slate-900 opacity-90"></div>
+                    <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/school.png')]"></div>
+                </div>
+                <div className="relative max-w-7xl mx-auto py-24 px-4 sm:py-32 sm:px-6 lg:px-8">
+                    <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl mb-6">
+                        {t.title} <br className="hidden sm:block" />
+                        <span className="text-amber-400">{t.titleHighlight}</span>
+                    </h1>
+                    <p className="mt-6 text-xl text-blue-100 max-w-3xl">
+                        {t.subtitle}
+                    </p>
+                    <div className="mt-10 flex flex-col sm:flex-row gap-4">
+                        <button
+                            onClick={() => setActiveTab('about')}
+                            className="bg-white text-blue-900 hover:bg-blue-50 px-8 py-3 rounded-md font-bold text-lg transition-colors"
+                        >
+                            {t.storyBtn}
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('support')}
+                            className="bg-amber-500 text-white hover:bg-amber-600 px-8 py-3 rounded-md font-bold text-lg transition-colors"
+                        >
+                            {t.helpBtn}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const FeatureSection = ({ t }) => (
+            <div className="py-16 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div className="p-6 bg-slate-50 rounded-xl hover:shadow-lg transition-shadow">
+                            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                                <BookOpen className="text-blue-600" size={24} />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-900 mb-2">{t.eduTitle}</h3>
+                            <p className="text-slate-600">
+                                {t.eduDesc}
+                            </p>
+                        </div>
+                        <div className="p-6 bg-slate-50 rounded-xl hover:shadow-lg transition-shadow">
+                            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                                <Heart className="text-green-600" size={24} />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-900 mb-2">{t.careTitle}</h3>
+                            <p className="text-slate-600">
+                                {t.careDesc}
+                            </p>
+                        </div>
+                        <div className="p-6 bg-slate-50 rounded-xl hover:shadow-lg transition-shadow">
+                            <div className="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center mb-4">
+                                <Users className="text-amber-600" size={24} />
+                            </div>
+                            <div className="flex items-center gap-2 mb-2">
+                                <h3 className="text-xl font-bold text-slate-900">{t.commTitle}</h3>
+                                <span className="bg-slate-200 text-xs px-2 py-0.5 rounded text-slate-700">{t.commTag}</span>
+                            </div>
+                            <p className="text-slate-600">
+                                {t.commDesc}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const About = ({ t }) => (
+            <div className="py-12 bg-slate-50">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl font-bold text-slate-900">{t.title}</h2>
+                        <div className="mt-2 w-24 h-1 bg-amber-500 mx-auto rounded"></div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-12">
+                        <div className="md:flex">
+                            <div className="md:w-1/2 bg-blue-900 p-8 md:p-12 text-white flex flex-col justify-center">
+                                <h3 className="text-2xl font-bold mb-4">{t.historyTitle}</h3>
+                                <p className="text-blue-100 mb-6 leading-relaxed">
+                                    {t.historyDesc}
+                                </p>
+                                <h3 className="text-2xl font-bold mb-4">{t.visionTitle}</h3>
+                                <p className="text-blue-100 leading-relaxed">
+                                    {t.visionDesc}
+                                </p>
+                            </div>
+                            <div className="md:w-1/2 bg-slate-200 min-h-[300px] flex items-center justify-center">
+                                <div className="text-center p-8">
+                                    <div className="w-32 h-32 bg-slate-300 rounded-full mx-auto mb-4 flex items-center justify-center">
+                                        <Users size={40} className="text-slate-500" />
+                                    </div>
+                                    <h4 className="font-bold text-xl text-slate-800">{t.directorName}</h4>
+                                    <p className="text-slate-600">{t.directorTitle}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Academics = ({ t }) => (
+            <div className="py-12 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl font-bold text-slate-900">{t.title}</h2>
+                        <p className="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+                            {t.subtitle}
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <div>
+                            <h3 className="text-xl font-bold text-blue-900 mb-6 flex items-center">
+                                <Globe className="mr-2" /> {t.languages}
+                            </h3>
+                            <ul className="space-y-3">
+                                {t.langList.map((lang) => (
+                                    <li key={lang} className="flex items-center p-3 bg-slate-50 rounded-lg">
+                                        <div className="w-2 h-2 bg-amber-500 rounded-full mr-3"></div>
+                                        {lang}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h3 className="text-xl font-bold text-blue-900 mb-6 flex items-center">
+                                <GraduationCap className="mr-2" /> {t.coreSubjects}
+                            </h3>
+                            <div className="grid grid-cols-2 gap-3">
+                                {t.subjList.map((subj) => (
+                                    <div key={subj} className="p-3 bg-slate-50 rounded-lg text-slate-700 text-sm font-medium">
+                                        {subj}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const StudentLife = ({ t }) => (
+            <div className="py-12 bg-slate-50">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center mb-12">
+                        <h2 className="text-3xl font-bold text-slate-900">{t.title}</h2>
+                        <p className="mt-4 text-slate-600">{t.subtitle}</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {t.activities.map((activity, idx) => {
+                            // Color logic based on index to maintain visual consistency with translations
+                            const colors = [
+                                'bg-red-100 text-red-700',
+                                'bg-green-100 text-green-700',
+                                'bg-blue-100 text-blue-700',
+                                'bg-amber-100 text-amber-700'
+                            ];
+                            const colorClass = colors[idx % colors.length];
+
+                            return (
+                                <div key={idx} className="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold mb-4 ${colorClass}`}>
+                                        {activity.title}
+                                    </span>
+                                    <h4 className="text-lg font-bold text-slate-800">{activity.items}</h4>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Blog = ({ t }) => (
+            <div className="py-12 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex justify-between items-end mb-8">
+                        <div>
+                            <h2 className="text-3xl font-bold text-slate-900">{t.title}</h2>
+                            <p className="text-slate-500 mt-2">{t.subtitle}</p>
+                        </div>
+                        <button className="hidden sm:flex items-center text-blue-600 font-medium hover:text-blue-800">
+                            {t.viewArchive} <ArrowRight size={16} className="ml-2" />
+                        </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        {t.posts.map((post) => (
+                            <div key={post.id} className="group cursor-pointer">
+                                <div className="bg-slate-200 h-48 rounded-xl mb-4 relative overflow-hidden">
+                                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-slate-700">
+                                        {post.tag}
+                                    </div>
+                                    <div className="absolute inset-0 bg-slate-300 group-hover:bg-slate-400 transition-colors flex items-center justify-center text-slate-500">
+                                        <Calendar size={32} />
+                                    </div>
+                                </div>
+                                <div className="text-sm text-slate-500 mb-2">{post.date}</div>
+                                <h3 className="text-xl font-bold text-slate-900 mb-2 group-hover:text-blue-700 transition-colors">
+                                    {post.title}
+                                </h3>
+                                <p className="text-slate-600 line-clamp-3">
+                                    {post.excerpt}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Support = ({ t }) => (
+            <div className="py-16 bg-blue-900 text-white">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                    <h2 className="text-3xl font-bold mb-6">{t.title}</h2>
+                    <p className="text-xl text-blue-100 mb-10">
+                        {t.desc}
+                    </p>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                        <div className="bg-blue-800 p-6 rounded-xl border border-blue-700">
+                            <h3 className="text-xl font-bold mb-2">{t.volunteerTitle}</h3>
+                            <p className="text-blue-200 text-sm">
+                                {t.volunteerDesc}
+                            </p>
+                        </div>
+                        <div className="bg-blue-800 p-6 rounded-xl border border-blue-700">
+                            <h3 className="text-xl font-bold mb-2">{t.donateTitle}</h3>
+                            <p className="text-blue-200 text-sm">
+                                {t.donateDesc}
+                            </p>
+                        </div>
+                        <div className="bg-blue-800 p-6 rounded-xl border border-blue-700">
+                            <h3 className="text-xl font-bold mb-2">{t.partnerTitle}</h3>
+                            <p className="text-blue-200 text-sm">
+                                {t.partnerDesc}
+                            </p>
+                        </div>
+                    </div>
+
+                    <button className="bg-amber-500 text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-amber-600 transition-colors shadow-lg">
+                        {t.cta}
+                    </button>
+                </div>
+            </div>
+        );
+
+        const Contact = ({ t }) => (
+            <div className="py-12 bg-slate-50">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div className="md:flex">
+                            <div className="md:w-1/2 p-8 md:p-12">
+                                <h2 className="text-3xl font-bold text-slate-900 mb-6">{t.title}</h2>
+                                <div className="space-y-6">
+                                    <div className="flex items-start">
+                                        <MapPin className="text-blue-600 mt-1 mr-4" />
+                                        <div>
+                                            <h4 className="font-bold text-slate-900">{t.addressTitle}</h4>
+                                            <p className="text-slate-600">
+                                                {t.addressLines.map((line, i) => (
+                                                    <span key={i} className="block">{line}</span>
+                                                ))}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start">
+                                        <Mail className="text-blue-600 mt-1 mr-4" />
+                                        <div>
+                                            <h4 className="font-bold text-slate-900">{t.emailTitle}</h4>
+                                            <p className="text-slate-600">info@hsathoolei.org</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start">
+                                        <Phone className="text-blue-600 mt-1 mr-4" />
+                                        <div>
+                                            <h4 className="font-bold text-slate-900">{t.phoneTitle}</h4>
+                                            <p className="text-slate-600">+66 XX XXX XXXX</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="mt-8 pt-8 border-t border-slate-100">
+                                    <h4 className="font-bold text-slate-900 mb-2">{t.hoursTitle}</h4>
+                                    <p className="text-slate-600">{t.hoursDesc}</p>
+                                    <p className="text-sm text-slate-500 mt-1">{t.hoursNote}</p>
+                                </div>
+                            </div>
+
+                            <div className="md:w-1/2 bg-slate-100 p-8 md:p-12">
+                                <h3 className="text-xl font-bold text-slate-900 mb-4">{t.formTitle}</h3>
+                                <form className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">{t.formName}</label>
+                                        <input type="text" className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">{t.formEmail}</label>
+                                        <input type="email" className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none" />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">{t.formSubject}</label>
+                                        <select className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none">
+                                            {t.subjects.map(subj => <option key={subj}>{subj}</option>)}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-slate-700 mb-1">{t.formMessage}</label>
+                                        <textarea rows="4" className="w-full px-4 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+                                    </div>
+                                    <button type="button" className="w-full bg-blue-900 text-white py-3 rounded-lg font-bold hover:bg-blue-800 transition-colors">
+                                        {t.formBtn}
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Footer = ({ setActiveTab, t }) => (
+            <footer className="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+                        <div>
+                            <h3 className="text-white text-lg font-bold mb-4">Hsa Thoo Lei Learning Centre</h3>
+                            <p className="text-sm leading-relaxed mb-4">
+                                {t.desc}
+                            </p>
+                            <div className="flex space-x-4">
+                                {/* Social Placeholders */}
+                                <div className="w-8 h-8 bg-slate-700 rounded-full flex items-center justify-center hover:bg-blue-600 cursor-pointer transition-colors">
+                                    <Globe size={16} />
+                                </div>
+                                <div className="w-8 h-8 bg-slate-700 rounded-full flex items-center justify-center hover:bg-blue-600 cursor-pointer transition-colors">
+                                    <Mail size={16} />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 className="text-white text-lg font-bold mb-4">{t.quickLinks}</h3>
+                            <ul className="space-y-2 text-sm">
+                                <li><button onClick={() => setActiveTab('about')} className="hover:text-amber-400 transition-colors">{translations.en.nav.about}</button></li>
+                                <li><button onClick={() => setActiveTab('academics')} className="hover:text-amber-400 transition-colors">{translations.en.nav.academics}</button></li>
+                                <li><button onClick={() => setActiveTab('student-life')} className="hover:text-amber-400 transition-colors">{translations.en.nav.studentLife}</button></li>
+                                <li><button onClick={() => setActiveTab('support')} className="hover:text-amber-400 transition-colors">{translations.en.support.volunteerTitle}</button></li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h3 className="text-white text-lg font-bold mb-4">{t.affiliations}</h3>
+                            <p className="text-sm mb-4">
+                                {t.affiliationsDesc} <strong>{t.bmwec}</strong>.
+                            </p>
+                            <p className="text-xs text-slate-500">
+                                © {new Date().getFullYear()} {t.rights}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        );
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('home');
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+            const [lang, setLang] = useState('en'); // 'en' or 'th'
+
+            useEffect(() => {
+                window.scrollTo(0, 0);
+            }, [activeTab]);
+
+            const t = translations[lang];
+
+            return (
+                <div className={`min-h-screen bg-white text-slate-900 font-sans`}>
+                    <Navigation
+                        activeTab={activeTab}
+                        setActiveTab={setActiveTab}
+                        isMobileMenuOpen={isMobileMenuOpen}
+                        setIsMobileMenuOpen={setIsMobileMenuOpen}
+                        lang={lang}
+                        setLang={setLang}
+                    />
+
+                    <main className="flex-grow">
+                        {activeTab === 'home' && (
+                            <>
+                                <Hero setActiveTab={setActiveTab} t={t.hero} />
+                                <FeatureSection t={t.features} />
+                                <Blog t={t.blog} />
+                                <Support t={t.support} />
+                            </>
+                        )}
+
+                        {activeTab === 'about' && <About t={t.about} />}
+                        {activeTab === 'academics' && <Academics t={t.academics} />}
+                        {activeTab === 'student-life' && <StudentLife t={t.studentLife} />}
+                        {activeTab === 'blog' && <Blog t={t.blog} />}
+                        {activeTab === 'support' && <Support t={t.support} />}
+                        {activeTab === 'contact' && <Contact t={t.contact} />}
+                    </main>
+
+                    <Footer setActiveTab={setActiveTab} t={t.footer} />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
